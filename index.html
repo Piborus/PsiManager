@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="https://vitejs.dev/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PsiManager Pro - Gestão Clínica</title>
+    <title>Intuitivo Psi - Gestão Clínica</title>
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,27 +14,37 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
+        darkMode: 'class', // Enable class-based dark mode
         theme: {
           extend: {
             fontFamily: {
               sans: ['Inter', 'sans-serif'],
             },
             colors: {
+              brand: {
+                night: '#0F1126',
+                deep: '#2B1B69',
+                purple: '#7B5CF6',
+                blue: '#4F8BFF',
+                green: '#2EC4B6',
+                surface: '#F4F6F8',
+                gray: '#6B7280',
+              },
               primary: {
-                50: '#f0fdfa',
-                100: '#ccfbf1',
-                200: '#99f6e4',
-                300: '#5eead4',
-                400: '#2dd4bf',
-                500: '#14b8a6', // Brand Core
-                600: '#0d9488',
-                700: '#0f766e',
-                800: '#115e59',
-                900: '#134e4a',
+                50: '#f5f3ff',
+                100: '#ede9fe',
+                200: '#ddd6fe',
+                300: '#c4b5fd',
+                400: '#a78bfa',
+                500: '#8b5cf6',
+                600: '#7B5CF6',
+                700: '#6d28d9',
+                800: '#5b21b6',
+                900: '#4c1d95',
               },
               surface: {
-                50: '#f8fafc',
-                100: '#f1f5f9',
+                50: '#F4F6F8',
+                100: '#eef2f6',
               }
             },
             boxShadow: {
@@ -75,7 +85,7 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-surface-50 text-slate-900 antialiased font-sans">
+  <body class="bg-brand-surface dark:bg-brand-night text-slate-900 dark:text-slate-100 antialiased font-sans transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

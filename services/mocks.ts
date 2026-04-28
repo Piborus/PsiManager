@@ -1,4 +1,75 @@
-import { Paciente, Sexo, EstadoCivil, Escolaridade, TipoAnamnese, TipoMovimento, TipoDePagamento, TipoAntecedenteFamiliar } from '../types';
+import { Paciente, Sexo, EstadoCivil, Escolaridade, TipoAnamnese, TipoMovimento, TipoDePagamento, TipoAntecedenteFamiliar, AgendaItem } from '../types';
+import { addDays, format } from 'date-fns';
+
+const today = new Date();
+const tomorrow = addDays(today, 1);
+const yesterday = addDays(today, -1);
+
+export const MOCK_AGENDA: AgendaItem[] = [
+    {
+        id: 1,
+        date: format(today, 'yyyy-MM-dd'),
+        time: "14:00",
+        title: "Reunião clínica",
+        description: "Sala 2 - Discussão de casos complexos da semana.",
+        type: 'MEETING',
+        status: 'PENDING'
+    },
+    {
+        id: 2,
+        date: format(today, 'yyyy-MM-dd'),
+        time: "15:30",
+        title: "Atualizar prontuários",
+        description: "3 pendentes de ontem (João, Maria, Pedro)",
+        type: 'TASK',
+        status: 'PENDING'
+    },
+    {
+        id: 3,
+        date: format(today, 'yyyy-MM-dd'),
+        time: "16:00",
+        title: "Novos cadastros",
+        description: "Revisar anamnese de Ana Clara antes da primeira consulta.",
+        type: 'TASK',
+        status: 'PENDING'
+    },
+    {
+        id: 4,
+        date: format(today, 'yyyy-MM-dd'),
+        time: "10:00",
+        title: "Supervisão",
+        description: "Concluída",
+        type: 'MEETING',
+        status: 'COMPLETED'
+    },
+    {
+        id: 5,
+        date: format(tomorrow, 'yyyy-MM-dd'),
+        time: "09:00",
+        title: "Consulta Inicial - Marcos",
+        description: "Primeira sessão, confirmar presença.",
+        type: 'SESSION',
+        status: 'PENDING'
+    },
+    {
+        id: 6,
+        date: format(tomorrow, 'yyyy-MM-dd'),
+        time: "11:00",
+        title: "Revisão Financeira",
+        description: "Fechar fluxo de caixa da semana.",
+        type: 'TASK',
+        status: 'PENDING'
+    },
+    {
+        id: 7,
+        date: format(yesterday, 'yyyy-MM-dd'),
+        time: "14:00",
+        title: "Sessão de Grupo",
+        description: "Grupo de ansiedade - Sala 1",
+        type: 'SESSION',
+        status: 'COMPLETED'
+    }
+];
 
 export const MOCK_PATIENTS: Paciente[] = [
   {

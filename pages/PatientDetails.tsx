@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { api } from '../services/api';
@@ -7,6 +7,7 @@ import { MOCK_PATIENTS, MOCK_PRONTUARIOS, MOCK_CARTEIRA, MOCK_ANAMNESE } from '.
 import { Paciente, Prontuario, Carteira, Anamnese, Filiacao, TipoMovimento, TipoDePagamento, TipoAnamnese, TipoAntecedenteFamiliar } from '../types';
 import { Button, Card, Spinner, Input, Select, TextArea, Badge, Modal, Checkbox } from '../components/UI';
 import { format } from 'date-fns';
+import { FileText, User, Fingerprint, Calendar, Building, Briefcase, GraduationCap, MapPin, Mail, Phone, Activity, Users, CreditCard } from 'lucide-react';
 
 // --- Tab Components ---
 
@@ -182,28 +183,75 @@ const FiliacaoTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
     
     return (
         <div className="space-y-6">
-            <div className="flex justify-end">
-                <Button onClick={() => setModalOpen(true)}>+ Adicionar Responsável</Button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filiacoes?.map(f => (
-                    <Card key={f.id} className="border border-gray-200">
-                        <div className="font-bold">{f.nome}</div>
-                        <div className="text-sm text-gray-500">{f.grauDeParentesco}</div>
-                        <div className="mt-2 text-sm">
-                            <p>Tel: {f.telefone}</p>
-                            <p>Email: {f.email}</p>
+            {filiacoes && filiacoes.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filiacoes.map(f => (
+                        <div key={f.id} className="relative p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow group">
+                            <div className="flex items-start justify-between mb-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 font-semibold shadow-sm">
+                                        {f.nome.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">{f.nome}</h3>
+                                        <span className="inline-flex items-center px-2 py-0.5 mt-1 rounded text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                            {f.grauDeParentesco}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800/60">
+                                <div className="flex items-center gap-3 text-sm">
+                                    <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                                        <Phone size={14} />
+                                    </div>
+                                    <span className="text-slate-700 dark:text-slate-300 font-medium">{f.telefone || 'Não informado'}</span>
+                                </div>
+                                <div className="flex items-center gap-3 text-sm">
+                                    <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                                        <Mail size={14} />
+                                    </div>
+                                    <span className="text-slate-700 dark:text-slate-300 font-medium truncate">{f.email || 'Não informado'}</span>
+                                </div>
+                            </div>
                         </div>
-                    </Card>
-                ))}
-            </div>
+                    ))}
+                    <button 
+                        onClick={() => setModalOpen(true)}
+                        className="flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 text-slate-500 hover:text-primary-600 hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/10 dark:hover:border-primary-800 transition-colors w-full h-full min-h-[200px]"
+                    >
+                        <div className="p-3 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+                            <User size={24} />
+                        </div>
+                        <span className="font-medium">Adicionar Responsável</span>
+                    </button>
+                </div>
+            ) : (
+                <div className="text-center p-12 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+                    <User className="mx-auto h-12 w-12 text-slate-400 mb-4" />
+                    <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">Nenhum responsável</h3>
+                    <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
+                        O paciente ainda não possui nenhum responsável financeiro ou familiar cadastrado.
+                    </p>
+                    <Button onClick={() => setModalOpen(true)} className="mx-auto">+ Adicionar Responsável</Button>
+                </div>
+            )}
+            
              <Modal isOpen={isModalOpen} onClose={() => setModalOpen(false)} title="Novo Responsável">
                 <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-                    <Input label="Nome" {...register('nome')} />
-                    <Input label="Grau Parentesco" {...register('grauDeParentesco')} />
-                    <Input label="Telefone" {...register('telefone')} />
-                    <Input label="Email" {...register('email')} />
-                    <Button type="submit" className="w-full">Salvar</Button>
+                    <div className="space-y-4 pt-2">
+                        <Input label="Nome Completo" placeholder="Ex: Maria Rita da Silva" {...register('nome')} />
+                        <Input label="Grau de Parentesco" placeholder="Ex: Mãe, Pai, Cônjuge" {...register('grauDeParentesco')} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <Input label="Telefone" placeholder="(00) 00000-0000" {...register('telefone')} />
+                            <Input label="E-mail" type="email" placeholder="email@exemplo.com" {...register('email')} />
+                        </div>
+                        <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 mt-6">
+                            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancelar</Button>
+                            <Button type="submit" isLoading={mutation.isPending}>Salvar Responsável</Button>
+                        </div>
+                    </div>
                 </form>
             </Modal>
         </div>
@@ -331,34 +379,33 @@ export const PatientDetails: React.FC = () => {
       { id: 'info', label: 'Dados Cadastrais' },
       { id: 'prontuario', label: 'Prontuário' },
       { id: 'anamnese', label: 'Anamnese' },
-      { id: 'filiacao', label: 'Responsáveis' },
       { id: 'financeiro', label: 'Financeiro' },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="bg-white shadow rounded-lg p-6 flex justify-between items-start">
+      <div className="bg-white dark:bg-slate-900 shadow rounded-lg p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
          <div>
-            <h1 className="text-3xl font-bold text-gray-900">{paciente.nome}</h1>
-            <p className="text-gray-500">{paciente.email} • {paciente.telefone}</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">{paciente.nome}</h1>
+            <p className="text-gray-500 dark:text-slate-400">{paciente.email} • {paciente.telefone}</p>
             <div className="mt-2 space-x-2">
                 <Badge color={paciente.status ? 'green' : 'gray'}>{paciente.status ? 'Ativo' : 'Inativo'}</Badge>
-                <span className="text-sm text-gray-400">Desde: {paciente.dataCriacao ? new Date(paciente.dataCriacao).toLocaleDateString() : '-'}</span>
+                <span className="text-sm text-gray-400 dark:text-slate-500">Desde: {paciente.dataCriacao ? new Date(paciente.dataCriacao).toLocaleDateString() : '-'}</span>
             </div>
          </div>
          <Button onClick={() => window.location.href = `#/pacientes/editar/${id}`} variant="secondary">Editar Dados</Button>
       </div>
 
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8 overflow-x-auto">
+      <div className="border-b border-gray-200 dark:border-slate-800">
+        <nav className="-mb-px flex space-x-8 overflow-x-auto min-w-0">
             {tabs.map(tab => (
                 <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
                     className={`whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm ${
                         activeTab === tab.id 
-                        ? 'border-primary-500 text-primary-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                        ? 'border-primary-500 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:border-slate-700'
                     }`}
                 >
                     {tab.label}
@@ -369,31 +416,159 @@ export const PatientDetails: React.FC = () => {
 
       <div className="mt-6">
         {activeTab === 'info' && (
-            <div className="space-y-6">
-                <Card title="Informações Pessoais">
-                    <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-6">
-                        <div><dt className="text-sm font-medium text-gray-500">Idade</dt><dd className="mt-1 text-sm text-gray-900">{paciente.idade} anos ({paciente.dataNascimento})</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">Sexo</dt><dd className="mt-1 text-sm text-gray-900">{paciente.sexo}</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">CPF</dt><dd className="mt-1 text-sm text-gray-900">{paciente.cpf}</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">RG</dt><dd className="mt-1 text-sm text-gray-900">{paciente.rg}</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">Estado Civil</dt><dd className="mt-1 text-sm text-gray-900">{paciente.estadoCivil}</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">Profissão</dt><dd className="mt-1 text-sm text-gray-900">{paciente.profissao}</dd></div>
-                        <div><dt className="text-sm font-medium text-gray-500">Escolaridade</dt><dd className="mt-1 text-sm text-gray-900">{paciente.escolaridade}</dd></div>
-                    </dl>
-                </Card>
-                <Card title="Endereço">
-                    <p className="text-sm text-gray-900">
-                        {paciente.endereco.logradouro}, {paciente.endereco.numero} {paciente.endereco.complemento}<br/>
-                        {paciente.endereco.bairro} - {paciente.endereco.cidade}/{paciente.endereco.estado}<br/>
-                        CEP: {paciente.endereco.cep}
-                    </p>
-                </Card>
-            </div>
+          <div className="space-y-8 animate-fadeIn">
+            {/* Seção Principal: Informações Pessoais */}
+            <section>
+                <div className="flex items-center gap-2 mb-4">
+                    <User size={20} className="text-primary-600 dark:text-primary-400" />
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Informações Pessoais</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Calendar size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Nascimento / Idade</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{paciente.dataNascimento}</p>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{paciente.idade} anos</p>
+                        </div>
+                    </div>
+                    
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <User size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Sexo Biológico</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100 capitalize">{paciente.sexo?.toLowerCase() || 'Não inf.'}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Users size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Estado Civil</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100 capitalize">{paciente.estadoCivil?.replace(/_/g, ' ').toLowerCase() || 'Não inf.'}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Briefcase size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Profissão</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{paciente.profissao || 'Não inf.'}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <GraduationCap size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Escolaridade</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100 capitalize">{paciente.escolaridade?.replace(/_/g, ' ').toLowerCase() || 'Não inf.'}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Fingerprint size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">CPF</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{paciente.cpf || 'Não inf.'}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <CreditCard size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">RG</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{paciente.rg || 'Não inf.'}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Seção de Contato e Endereço */}
+            <section>
+                <div className="flex items-center gap-2 mb-4">
+                    <MapPin size={20} className="text-primary-600 dark:text-primary-400" />
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Contato e Endereço</h2>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Phone size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Telefone</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{paciente.telefone || 'Não inf.'}</p>
+                        </div>
+                    </div>
+                    
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0">
+                            <Mail size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0 w-full">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5">Email</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100 break-all" title={paciente.email}>{paciente.email || 'Não inf.'}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center gap-4">
+                        <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary-600 dark:text-primary-400 shrink-0 self-start md:self-auto">
+                            <MapPin size={20} strokeWidth={1.5} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Endereço Residencial</p>
+                            {paciente.endereco?.logradouro ? (
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+                                    <div className="flex-1">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                            {paciente.endereco.logradouro}, {paciente.endereco.numero}
+                                            {paciente.endereco.complemento && <span className="font-normal text-slate-500 dark:text-slate-400"> - {paciente.endereco.complemento}</span>}
+                                        </p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{paciente.endereco.bairro}, {paciente.endereco.cidade} - {paciente.endereco.estado}</p>
+                                    </div>
+                                    <div className="shrink-0">
+                                        <span className="text-[11px] font-mono font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 tracking-wide">
+                                            CEP: {paciente.endereco.cep || 'Não inf.'}
+                                        </span>
+                                    </div>
+                                </div>
+                            ) : (
+                                <p className="font-semibold text-slate-900 dark:text-slate-100">Endereço não informado.</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Seção de Responsáveis */}
+            <section>
+                <div className="flex items-center gap-2 mb-4">
+                    <Users size={20} className="text-primary-600 dark:text-primary-400" />
+                    <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Responsáveis Familiares</h2>
+                </div>
+                <FiliacaoTab pacienteId={Number(id)} />
+            </section>
+          </div>
         )}
         {activeTab === 'prontuario' && <ProntuarioTab pacienteId={Number(id)} />}
         {activeTab === 'financeiro' && <FinanceiroTab pacienteId={Number(id)} />}
         {activeTab === 'anamnese' && <AnamneseTab pacienteId={Number(id)} />}
-        {activeTab === 'filiacao' && <FiliacaoTab pacienteId={Number(id)} />}
       </div>
     </div>
   );

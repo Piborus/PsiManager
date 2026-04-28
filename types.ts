@@ -176,6 +176,16 @@ export interface Anamnese extends BaseAuditEntity {
   antecedenteFamiliar?: AntecedenteFamiliar;
 }
 
+export interface AgendaItem {
+  id: number;
+  time: string;
+  title: string;
+  description: string;
+  type: 'MEETING' | 'TASK' | 'REMINDER' | 'SESSION';
+  status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
+  date: string; // YYYY-MM-DD
+}
+
 // Request Objects
 export type PacienteRequest = Omit<Paciente, 'id' | keyof BaseAuditEntity>;
 export type ProntuarioRequest = { texto: string; pacienteId: number };

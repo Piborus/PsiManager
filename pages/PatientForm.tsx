@@ -36,17 +36,29 @@ export const PatientForm: React.FC = () => {
     }
   }, [existingPatient, reset]);
 
+  const [redirectAction, setRedirectAction] = React.useState<'list' | 'anamnese'>('list');
+
   const mutation = useMutation({
     mutationFn: (data: Paciente) => {
       if (isEdit) return api.put(`/pacientes/${id}`, data);
       return api.post('/pacientes', data);
     },
-    onSuccess: () => {
-      navigate('/pacientes');
+    onSuccess: (data: any) => {
+      if (redirectAction === 'anamnese') {
+          // If we receive the id from the created patient, navigate to it. Otherwise fallback to the provided edit ID or a generic new one
+          const patientId = data?.data?.id || id || Date.now();
+          navigate(`/pacientes/${patientId}/anamnese`);
+      } else {
+          navigate('/pacientes');
+      }
     },
     onError: (err) => {
-      alert('Simulação: Paciente salvo com sucesso (Mock).');
-      navigate('/pacientes');
+      if (redirectAction === 'anamnese') {
+          const patientId = id || Date.now();
+          navigate(`/pacientes/${patientId}/anamnese`);
+      } else {
+          navigate('/pacientes');
+      }
     }
   });
 
@@ -78,6 +90,7 @@ export const PatientForm: React.FC = () => {
                   <Input 
                     label="CPF" 
                     {...field} 
+                    value={field.value || ''}
                     onChange={(e) => field.onChange(maskCPF(e.target.value))} 
                     error={errors.cpf?.message}
                     maxLength={14}
@@ -95,6 +108,7 @@ export const PatientForm: React.FC = () => {
                   <Input 
                     label="Telefone" 
                     {...field} 
+                    value={field.value || ''}
                     onChange={(e) => field.onChange(maskPhone(e.target.value))}
                     maxLength={15}
                   />
@@ -126,6 +140,7 @@ export const PatientForm: React.FC = () => {
                   <Input 
                     label="CEP" 
                     {...field} 
+                    value={field.value || ''}
                     onChange={(e) => field.onChange(maskCEP(e.target.value))}
                     maxLength={9}
                   />
@@ -145,9 +160,10 @@ export const PatientForm: React.FC = () => {
           </div>
         </Card>
 
-        <div className="flex justify-end gap-4">
+        <div className="flex justify-end gap-4 mt-8">
           <Button type="button" variant="secondary" onClick={() => navigate('/pacientes')}>Cancelar</Button>
-          <Button type="submit" isLoading={mutation.isPending}>Salvar Paciente</Button>
+          <Button type="button" variant="outline" onClick={() => { setRedirectAction('anamnese'); handleSubmit((d) => mutation.mutate(d))(); }} isLoading={mutation.isPending && redirectAction === 'anamnese'}>Salvar e Preencher Anamnese</Button>
+          <Button type="submit" onClick={() => setRedirectAction('list')} isLoading={mutation.isPending && redirectAction === 'list'}>Salvar Paciente</Button>
         </div>
       </form>
     </div>

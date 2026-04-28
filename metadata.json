@@ -1,5 +1,5 @@
 {
-  "name": "PsiManager Pro",
-  "description": "A comprehensive clinic management system for psychologists, featuring patient records, anamnesis, financial tracking, and secure authentication.",
+  "name": "Intuitivo Psi",
+  "description": "Um painel clínico completo para psicologia com foco em gestão de pacientes, prontuários, carteira, e agenda.",
   "requestFramePermissions": []
 }
