@@ -1,5 +1,6 @@
 import React, { ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes, forwardRef } from 'react';
 import { Loader2, AlertCircle, Check } from 'lucide-react';
+import { motion } from 'motion/react';
 
 // --- Button ---
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -227,9 +228,44 @@ export const Card: React.FC<{ children: React.ReactNode; className?: string; tit
 );
 
 // --- Spinner ---
-export const Spinner: React.FC<{ size?: 'sm' | 'md' | 'lg'; className?: string }> = ({ size = 'md', className = '' }) => {
-  const sizes = { sm: 'h-4 w-4', md: 'h-8 w-8', lg: 'h-12 w-12' };
-  return <Loader2 className={`animate-spin text-primary-600 dark:text-brand-purple ${sizes[size]} ${className}`} />;
+export const Spinner: React.FC<{ size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string }> = ({ size = 'md', className = '' }) => {
+  const sizes = { sm: 'h-4 w-4 border-2', md: 'h-8 w-8 border-2', lg: 'h-12 w-12 border-3', xl: 'h-16 w-16 border-4' };
+  return (
+    <div className={`relative ${className}`}>
+      <motion.div
+        className={`${sizes[size]} rounded-full border-slate-200 dark:border-slate-800`}
+      />
+      <motion.div
+        className={`${sizes[size]} rounded-full border-t-primary-600 dark:border-t-brand-purple border-r-transparent border-b-transparent border-l-transparent absolute inset-0`}
+        animate={{ rotate: 360 }}
+        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+      />
+    </div>
+  );
+};
+
+export const LoadingScreen: React.FC = () => {
+    return (
+        <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand-surface dark:bg-brand-night backdrop-blur-sm"
+        >
+            <div className="relative flex items-center justify-center">
+                <Spinner size="xl" className="absolute" />
+                <Logo size={28} className="text-primary-600 dark:text-brand-purple z-10" />
+            </div>
+            <motion.p 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mt-6 text-sm font-medium text-slate-500 dark:text-slate-400 tracking-wider uppercase"
+            >
+                Carregando...
+            </motion.p>
+        </motion.div>
+    );
 };
 
 // --- Modal ---

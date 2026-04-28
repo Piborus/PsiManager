@@ -189,19 +189,12 @@ export const PatientList: React.FC = () => {
                   >
                     E-mail {renderSortIcon('email')}
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">CPF</th>
                   <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Telefone</th>
                   <th 
                     className="px-6 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
                     onClick={() => handleSort('status')}
                   >
                     Status {renderSortIcon('status')}
-                  </th>
-                  <th 
-                    className="px-6 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-                    onClick={() => handleSort('dataCriacao')}
-                  >
-                    Data Cadastro {renderSortIcon('dataCriacao')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Ações</th>
                 </tr>
@@ -222,17 +215,11 @@ export const PatientList: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
                       {p.email}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
-                      {p.cpf}
-                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-900 dark:text-slate-100">
                       {p.telefone}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge color={p.status ? 'green' : 'gray'}>{p.status ? 'Ativo' : 'Inativo'}</Badge>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
-                       {p.dataCriacao ? new Date(p.dataCriacao).toLocaleDateString() : '-'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex justify-end gap-2">

@@ -7,7 +7,7 @@ import { MOCK_PATIENTS, MOCK_PRONTUARIOS, MOCK_CARTEIRA, MOCK_ANAMNESE } from '.
 import { Paciente, Prontuario, Carteira, Anamnese, Filiacao, TipoMovimento, TipoDePagamento, TipoAnamnese, TipoAntecedenteFamiliar } from '../types';
 import { Button, Card, Spinner, Input, Select, TextArea, Badge, Modal, Checkbox } from '../components/UI';
 import { format } from 'date-fns';
-import { FileText, User, Fingerprint, Calendar, Building, Briefcase, GraduationCap, MapPin, Mail, Phone, Activity, Users, CreditCard } from 'lucide-react';
+import { FileText, User, Fingerprint, Calendar, Building, Briefcase, GraduationCap, MapPin, Mail, Phone, Activity, Users, CreditCard, Stethoscope, Clock, Pill } from 'lucide-react';
 
 // --- Tab Components ---
 
@@ -57,12 +57,12 @@ const ProntuarioTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
 
             <div className="space-y-4">
                 {isLoading ? <Spinner /> : data?.map(p => (
-                    <div key={p.id} className="bg-white p-4 rounded-lg shadow border-l-4 border-primary-500">
-                        <div className="flex justify-between text-sm text-gray-500 mb-2">
+                    <div key={p.id} className="bg-white dark:bg-slate-900 p-4 rounded-lg shadow border-l-4 border-primary-500 dark:border-primary-400">
+                        <div className="flex justify-between text-sm text-gray-500 dark:text-slate-400 mb-2">
                            <span>{p.data ? format(new Date(p.data), 'dd/MM/yyyy HH:mm') : 'Data não informada'}</span>
                            <span>Por: {p.criadoPor}</span>
                         </div>
-                        <p className="text-gray-800 whitespace-pre-wrap">{p.texto}</p>
+                        <p className="text-gray-800 dark:text-slate-200 whitespace-pre-wrap">{p.texto}</p>
                     </div>
                 ))}
             </div>
@@ -260,8 +260,9 @@ const FiliacaoTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
 
 const AnamneseTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
     const queryClient = useQueryClient();
-    const { register, handleSubmit, reset, watch, setValue } = useForm<Anamnese>();
+    const { register, handleSubmit, reset } = useForm<Anamnese>();
     const [isEditing, setIsEditing] = useState(false);
+    const [activeTab, setActiveTab] = useState<'motivo' | 'desenvolvimento' | 'habitos' | 'antecedentes' | 'academico'>('motivo');
 
     const { data: anamnese, isLoading } = useQuery({
         queryKey: ['anamnese', pacienteId],
@@ -295,8 +296,10 @@ const AnamneseTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
 
     if (!anamnese && !isEditing) {
         return (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-                <p className="text-gray-500 mb-4">Nenhuma anamnese encontrada para este paciente.</p>
+            <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/20 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+                <FileText size={48} className="mx-auto text-slate-400 dark:text-slate-600 mb-4" />
+                <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-2">Nenhuma anamnese</h3>
+                <p className="text-slate-500 dark:text-slate-400 mb-6">Este paciente ainda não possui uma anamnese preenchida.</p>
                 <Button onClick={() => setIsEditing(true)}>Iniciar Anamnese</Button>
             </div>
         );
@@ -306,10 +309,13 @@ const AnamneseTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
 
     return (
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-6">
-            <div className="flex justify-between items-center">
-                 <h3 className="text-lg font-medium text-gray-900">Ficha de Anamnese</h3>
+            <div className="flex justify-between items-center bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                     <FileText className="text-primary-600 dark:text-primary-400" />
+                     Ficha de Anamnese
+                 </h3>
                  {!isEditing ? (
-                     <Button type="button" onClick={() => setIsEditing(true)}>Editar</Button>
+                     <Button type="button" onClick={() => setIsEditing(true)}>Editar Anamnese</Button>
                  ) : (
                      <div className="space-x-2">
                         <Button type="button" variant="ghost" onClick={() => { setIsEditing(false); if(anamnese) reset(anamnese); }}>Cancelar</Button>
@@ -318,38 +324,110 @@ const AnamneseTab: React.FC<{ pacienteId: number }> = ({ pacienteId }) => {
                  )}
             </div>
 
-            <Card title="Geral">
-                <div className="grid grid-cols-1 gap-4">
-                    <Select disabled={readOnly} label="Tipo" {...register('tipoAnamnese')} options={Object.values(TipoAnamnese).map(v => ({label: v, value: v}))} />
-                    <TextArea disabled={readOnly} label="Queixa Principal / Encaminhamento" {...register('encaminhamento')} />
-                    <TextArea disabled={readOnly} label="Histórico Acompanhamento" {...register('historicoAcompanhamento')} />
-                    <TextArea disabled={readOnly} label="Observações" {...register('observacao')} />
-                </div>
-            </Card>
-
-            <Card title="Dinâmica Familiar e Antecedentes">
-                 <div className="space-y-4">
-                    <TextArea disabled={readOnly} label="Psicodinâmica Familiar" {...register('psicodinamicaFamiliar')} />
-                    <TextArea disabled={readOnly} label="Antecedentes (Descrição)" {...register('antecedenteFamiliar.descricao')} />
-                    {/* Multi-select for antecedents types would be better here, simplified for demo */}
-                    {!readOnly && <p className="text-xs text-gray-500">Nota: Seleção múltipla de antecedentes disponível em versão completa.</p>}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                 <div className="lg:col-span-1 space-y-2">
+                    <button 
+                        type="button"
+                        onClick={() => setActiveTab('motivo')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${activeTab === 'motivo' ? 'bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                    >
+                        <Stethoscope size={18} />
+                        Motivo & Histórico
+                    </button>
+                    <button 
+                        type="button"
+                        onClick={() => setActiveTab('desenvolvimento')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${activeTab === 'desenvolvimento' ? 'bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                    >
+                        <Clock size={18} />
+                        Desenvolvimento
+                    </button>
+                    <button 
+                        type="button"
+                        onClick={() => setActiveTab('habitos')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${activeTab === 'habitos' ? 'bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                    >
+                        <Pill size={18} />
+                        Hábitos & Rotina
+                    </button>
+                    <button 
+                        type="button"
+                        onClick={() => setActiveTab('antecedentes')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${activeTab === 'antecedentes' ? 'bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                    >
+                        <Users size={18} />
+                        Antecedentes Familiares
+                    </button>
+                    <button 
+                        type="button"
+                        onClick={() => setActiveTab('academico')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 ${activeTab === 'academico' ? 'bg-primary-50 dark:bg-primary-500/10 text-primary-700 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                    >
+                        <Briefcase size={18} />
+                        Escolar & Profissional
+                    </button>
                  </div>
-            </Card>
 
-            <Card title="Desenvolvimento">
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <TextArea disabled={readOnly} label="Gravidez e Parto" {...register('desenvolvimento.gravidezParto')} />
-                    <TextArea disabled={readOnly} label="Infância" {...register('desenvolvimento.memoriasInfancia')} />
-                    <TextArea disabled={readOnly} label="Adolescência" {...register('desenvolvimento.memoriasAdolescencia')} />
-                    <TextArea disabled={readOnly} label="Fase Adulta" {...register('desenvolvimento.faseAdulta')} />
-                    <div className="col-span-2">
-                        <TextArea disabled={readOnly} label="Rotina Atual" {...register('desenvolvimento.rotina')} />
-                    </div>
-                    <Checkbox disabled={readOnly} label="Fumante" {...register('desenvolvimento.fumante')} />
-                    <Checkbox disabled={readOnly} label="Etilista" {...register('desenvolvimento.etilista')} />
-                    <Checkbox disabled={readOnly} label="Uso de Medicamento" {...register('desenvolvimento.usoMedicamento')} />
+                 <div className="lg:col-span-3">
+                     <Card className="p-6">
+                         {activeTab === 'motivo' && (
+                             <div className="space-y-6 animate-fadeIn">
+                                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Motivo & Histórico</h3>
+                                 <div className="space-y-4">
+                                     <TextArea disabled={readOnly} label="Queixa Principal / Encaminhamento" {...register('encaminhamento')} rows={3} />
+                                     <TextArea disabled={readOnly} label="Histórico do Acompanhamento" {...register('historicoAcompanhamento')} rows={4} />
+                                     <TextArea disabled={readOnly} label="Psicodinâmica Familiar" {...register('psicodinamicaFamiliar')} rows={4} />
+                                     <TextArea disabled={readOnly} label="Observações Gerais (Aspecto físico, postura, fala)" {...register('observacao')} rows={3} />
+                                 </div>
+                             </div>
+                         )}
+
+                         {activeTab === 'desenvolvimento' && (
+                             <div className="space-y-6 animate-fadeIn">
+                                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Desenvolvimento</h3>
+                                 <div className="space-y-4">
+                                     <TextArea disabled={readOnly} label="Gravidez e Parto" {...register('desenvolvimento.gravidezParto')} rows={2} />
+                                     <TextArea disabled={readOnly} label="Memórias da Infância" {...register('desenvolvimento.memoriasInfancia')} rows={3} />
+                                     <TextArea disabled={readOnly} label="Adolescência" {...register('desenvolvimento.memoriasAdolescencia')} rows={3} />
+                                     <TextArea disabled={readOnly} label="Fase Adulta / Momento Atual" {...register('desenvolvimento.faseAdulta')} rows={3} />
+                                 </div>
+                             </div>
+                         )}
+
+                         {activeTab === 'habitos' && (
+                             <div className="space-y-6 animate-fadeIn">
+                                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Hábitos & Rotina</h3>
+                                 <div className="space-y-4">
+                                     <div className="flex gap-6">
+                                        <Checkbox disabled={readOnly} label="Fumante" {...register('desenvolvimento.fumante')} />
+                                        <Checkbox disabled={readOnly} label="Etilista" {...register('desenvolvimento.etilista')} />
+                                        <Checkbox disabled={readOnly} label="Uso de Medicamento" {...register('desenvolvimento.usoMedicamento')} />
+                                     </div>
+                                     <TextArea disabled={readOnly} label="Rotina Atual" {...register('desenvolvimento.rotina')} rows={4} />
+                                 </div>
+                             </div>
+                         )}
+
+                         {activeTab === 'antecedentes' && (
+                             <div className="space-y-6 animate-fadeIn">
+                                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Antecedentes Familiares</h3>
+                                 <div className="space-y-4">
+                                     <TextArea disabled={readOnly} label="Descrição Detalhada do Histórico Familiar" {...register('antecedenteFamiliar.descricao')} rows={6} />
+                                 </div>
+                             </div>
+                         )}
+
+                         {activeTab === 'academico' && (  
+                            <div className="space-y-6 animate-fadeIn">
+                                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Vida Escolar & Profissional</h3>
+                                 <div className="text-slate-500 dark:text-slate-400 italic">
+                                     Campos adicionais podem ser registrados nas observações gerais ou no prontuário.
+                                 </div>
+                            </div>
+                         )}
+                     </Card>
                  </div>
-            </Card>
+            </div>
         </form>
     );
 };

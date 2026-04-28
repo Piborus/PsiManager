@@ -39,57 +39,57 @@ export const Financial: React.FC = () => {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-bold text-gray-900">Carteira</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Carteira</h1>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="bg-white border-l-4 border-emerald-500 relative overflow-hidden">
+                <Card className="bg-white dark:bg-slate-900 border-l-4 border-emerald-500 relative overflow-hidden">
                     <div className="flex justify-between items-start z-10 relative">
                         <div>
-                            <p className="text-sm font-medium text-slate-500 uppercase tracking-wide">Receita Total</p>
-                            <h3 className="text-3xl font-bold text-slate-900 mt-2">R$ {kpiStats.totalEntrada.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Receita Total</p>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-2">R$ {kpiStats.totalEntrada.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
                             <div className="flex items-center gap-1 mt-2">
-                                <span className="flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                <span className="flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
                                     <TrendingUp size={12} className="mr-1" />
                                     +{kpiStats.growthEntrada}%
                                 </span>
-                                <span className="text-xs text-slate-400 ml-1">vs. mês anterior</span>
+                                <span className="text-xs text-slate-400">vs. mês anterior</span>
                             </div>
                         </div>
-                        <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg">
                             <ArrowUpRight size={24} />
                         </div>
                     </div>
                 </Card>
 
-                <Card className="bg-white border-l-4 border-red-500 relative overflow-hidden">
+                <Card className="bg-white dark:bg-slate-900 border-l-4 border-red-500 relative overflow-hidden">
                     <div className="flex justify-between items-start z-10 relative">
                         <div>
-                            <p className="text-sm font-medium text-slate-500 uppercase tracking-wide">Despesas Totais</p>
-                            <h3 className="text-3xl font-bold text-slate-900 mt-2">R$ {kpiStats.totalSaida.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Despesas Totais</p>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-2">R$ {kpiStats.totalSaida.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
                             <div className="flex items-center gap-1 mt-2">
-                                <span className="flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                <span className="flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
                                     <TrendingDown size={12} className="mr-1" />
                                     {kpiStats.growthSaida}%
                                 </span>
-                                <span className="text-xs text-slate-400 ml-1">vs. mês anterior</span>
+                                <span className="text-xs text-slate-400">vs. mês anterior</span>
                             </div>
                         </div>
-                        <div className="p-3 bg-red-50 text-red-600 rounded-lg">
+                        <div className="p-3 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 rounded-lg">
                             <ArrowDownRight size={24} />
                         </div>
                     </div>
                 </Card>
 
-                <Card className="bg-white border-l-4 border-blue-500 relative overflow-hidden">
+                <Card className="bg-white dark:bg-slate-900 border-l-4 border-blue-500 relative overflow-hidden">
                     <div className="flex justify-between items-start z-10 relative">
                         <div>
-                            <p className="text-sm font-medium text-slate-500 uppercase tracking-wide">Balanço Líquido</p>
-                            <h3 className="text-3xl font-bold text-slate-900 mt-2">R$ {kpiStats.balanco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Balanço Líquido</p>
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-slate-100 mt-2">R$ {kpiStats.balanco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</h3>
                             <div className="flex items-center gap-1 mt-2">
-                                <span className="text-xs font-medium text-slate-500">Saldo atual disponível</span>
+                                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo atual disponível</span>
                             </div>
                         </div>
-                        <div className="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                        <div className="p-3 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg">
                             <Wallet size={24} />
                         </div>
                     </div>
@@ -121,29 +121,29 @@ export const Financial: React.FC = () => {
             <Card>
                 {isLoading ? <Spinner size="lg" className="m-auto block" /> : (
                 <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-800">
+                        <thead className="bg-gray-50 dark:bg-slate-800/50">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Descrição</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paciente</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
-                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Valor</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase">Data</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase">Descrição</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase">Paciente</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase">Tipo</th>
+                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-slate-400 uppercase">Valor</th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody className="bg-white dark:bg-slate-900 divide-y divide-gray-200 dark:divide-slate-800">
                             {data?.content.map((c) => (
                                 <tr key={c.id}>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400">
                                         {c.data ? format(new Date(c.data), 'dd/MM/yyyy') : '-'}
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-900">{c.descricao}</td>
-                                    <td className="px-6 py-4 text-sm text-gray-500">{c.pacienteId}</td> 
+                                    <td className="px-6 py-4 text-sm text-gray-900 dark:text-slate-100">{c.descricao}</td>
+                                    <td className="px-6 py-4 text-sm text-gray-500 dark:text-slate-400">{c.pacienteId}</td> 
                                     {/* In a real scenario, we would map patientId to a Name via a lookup or if the API returns it */}
                                     <td className="px-6 py-4">
                                         <Badge color={c.tipoMovimento === 'ENTRADA' ? 'green' : 'red'}>{c.tipoMovimento}</Badge>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-700">
+                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-700 dark:text-slate-300">
                                         R$ {c.valor.toFixed(2)}
                                     </td>
                                 </tr>
@@ -160,7 +160,7 @@ export const Financial: React.FC = () => {
                     >
                         Anterior
                     </Button>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-gray-500 dark:text-slate-400">
                         Página {(data?.page || 0) + 1}
                     </span>
                     <Button 

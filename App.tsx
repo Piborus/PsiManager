@@ -12,7 +12,7 @@ import { PatientDetails } from './pages/PatientDetails';
 import { Financial } from './pages/Financial';
 import { Agenda } from './pages/Agenda';
 import { AnamneseForm } from './pages/AnamneseForm';
-import { Spinner, Avatar, Logo } from './components/UI';
+import { Spinner, Avatar, Logo, LoadingScreen } from './components/UI';
 import { LayoutDashboard, Users, Wallet, LogOut, Settings, Activity, Moon, Sun, Calendar } from 'lucide-react';
 
 const queryClient = new QueryClient();
@@ -20,7 +20,7 @@ const queryClient = new QueryClient();
 // --- Auth Guard ---
 const ProtectedRoute = () => {
   const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) return <div className="h-screen w-screen bg-brand-surface dark:bg-brand-night flex items-center justify-center"><Spinner size="lg" /></div>;
+  if (isLoading) return <LoadingScreen />;
   return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
